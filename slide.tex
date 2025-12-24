@@ -1,0 +1,711 @@
+\documentclass[aspectratio=169,xcolor=dvipsnames]{beamer}
+\usetheme{SimpleDarkBlue}
+
+\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+
+% Code listing style
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny,
+    backgroundcolor=\color{gray!10}
+}
+
+%----------------------------------------------------------------------------------------
+%    TITLE PAGE
+%----------------------------------------------------------------------------------------
+
+\title{Anomaly Detection in HDFS Logs Using Machine Learning Integrated With LLM-Based Mitigation}
+\subtitle{Thesis Defense}
+
+\author{
+    \begin{tabular}{c @{\hspace{3cm}} c}
+        \textbf{Student} & \textbf{Supervisor} \\
+        Nguyen Hoang Quan & Dr. Le Hai Duong \\
+         & 
+    \end{tabular}
+}
+
+\institute{
+    School of Computer Science and Engineering \\
+    International University \\
+    Vietnam National University of Ho Chi Minh City
+}
+\date{2025}
+
+%----------------------------------------------------------------------------------------
+%    PRESENTATION SLIDES
+%----------------------------------------------------------------------------------------
+
+% \setbeamertemplate{footline}{
+%     \leavevmode%
+%     \hbox{%
+%         \begin{beamercolorbox}[wd=.2\paperwidth,ht=2.5ex,dp=1ex,left]{author in head/foot}%
+%             \hspace*{1ex}\includegraphics[height=1cm]{./img/logoIU.png}
+%         \end{beamercolorbox}%
+%         \begin{beamercolorbox}[wd=.6\paperwidth,ht=2.5ex,dp=1ex,center]{title in head/foot}%
+%             \usebeamerfont{title in head/foot}School of Computer Science and Engineering
+%         \end{beamercolorbox}%
+%         \begin{beamercolorbox}[wd=.2\paperwidth,ht=2.5ex,dp=1ex,right]{date in head/foot}%
+%             \insertframenumber{} / \inserttotalframenumber\hspace*{2ex}
+%         \end{beamercolorbox}%
+%     }%
+%     \vskip0pt%
+% }
+
+% \let\oldframe\frame
+% \let\endoldframe\endframe
+% \renewenvironment{frame}[1][]{
+%     \oldframe[#1]
+% }{
+%     \vfill
+%     \begin{center}
+%         \includegraphics[height=0.5cm]{./img/logoIU.png}
+%         \hspace{0.5cm}
+%         \footnotesize School of Computer Science and Engineering
+%         \hspace{2cm}
+%         \footnotesize \insertframenumber{} / \inserttotalframenumber
+%     \end{center}
+%     \endoldframe
+% }
+
+
+\begin{document}
+
+\begin{frame}
+    \titlepage
+\end{frame}
+
+\begin{frame}{Agenda}
+    \tableofcontents
+\end{frame}
+
+%------------------------------------------------
+\section{Introduction}
+%------------------------------------------------
+
+\begin{frame}[plain]
+    \vfill
+    \centering
+    \Huge{\textbf{1. Introduction}}
+    \vfill
+\end{frame}
+
+\begin{frame}{Motivation \& Problem Statement}
+    \textbf{The Challenge:}
+    \begin{itemize}
+        \item Modern systems generate massive volumes of log data (100-200M lines/hour - Alibaba 2013)
+        \item Traditional manual analysis (grep, regex) is inefficient and error-prone
+        \item Detecting anomalies in large-scale systems becomes increasingly difficult
+    \end{itemize}
+
+    \vspace{0.5cm}
+
+    \textbf{Key Limitations:}
+    \begin{itemize}
+        \item \textbf{Limited interpretability}: Models lack explanations
+        \item \textbf{Poor adaptability}: Static rules struggle with new patterns
+        \item \textbf{Gap}: No end-to-end integration from detection to actionable insights
+    \end{itemize}
+
+    \vspace*{\fill}
+    \vspace{2cm}
+    \noindent\hspace{0.2cm}%
+    \raisebox{-0.14cm}{\includegraphics[height=0.5cm]{./img/logoIU.png}}%
+    \hspace{0.3cm}%
+    \footnotesize School of Computer Science and Engineering%
+    \hfill%
+\end{frame}
+
+\begin{frame}{Research Objectives \& Contributions}
+    \textbf{Main Goals:}
+    \begin{enumerate}
+        \item Implement production-ready anomaly detection application
+        \item Apply log parsing + ML algorithms for detection
+        \item Integrate LLMs for explanations and mitigation recommendations
+    \end{enumerate}
+
+    \vspace{0.5cm}
+
+    \textbf{Key Contributions:}
+    \begin{itemize}
+        \item End-to-end pipeline (parsing → detection → explanation)
+        \item LLM integration for intelligent, contextual recommendations
+        \item Production system: authentication, async processing, web interface
+        \item Bridge academic algorithms and practical deployment
+    \end{itemize}
+
+    \vspace*{\fill}
+    \vspace{2cm}
+    \noindent\hspace{0.2cm}%
+    \raisebox{-0.14cm}{\includegraphics[height=0.5cm]{./img/logoIU.png}}%
+    \hspace{0.3cm}%
+    \footnotesize School of Computer Science and Engineering%
+    \hfill%
+\end{frame}
+
+%------------------------------------------------
+\section{Background}
+%------------------------------------------------
+
+\begin{frame}[plain]
+    \vfill
+    \centering
+    \Huge{\textbf{2. Background}}
+    \vfill
+\end{frame}
+
+\begin{frame}{Traditional vs. ML Approaches}
+    \begin{columns}[c]
+        \column{.5\textwidth}
+        \textbf{Traditional:}
+        \begin{itemize}
+            \item Manual inspection (grep, tail)
+            \item Rule-based regex patterns
+            \item \alert{Not scalable}
+            \item \alert{Cannot adapt}
+        \end{itemize}
+
+        \column{.5\textwidth}
+        \textbf{Machine Learning:}
+        \begin{itemize}
+            \item Decision Tree, SVM
+            \item Isolation Forest, PCA
+            \item \textcolor{green}{Automated learning}
+            \item \textcolor{green}{Pattern recognition}
+        \end{itemize}
+    \end{columns}
+
+    \vspace{0.5cm}
+
+    \begin{block}{Key Advantage}
+        ML automates pattern learning without predefined rules
+    \end{block}
+
+    \vspace*{\fill}
+    \vspace{2cm}
+    \noindent\hspace{0.2cm}%
+    \raisebox{-0.14cm}{\includegraphics[height=0.5cm]{./img/logoIU.png}}%
+    \hspace{0.3cm}%
+    \footnotesize School of Computer Science and Engineering%
+    \hfill%    
+\end{frame}
+
+%------------------------------------------------
+\section{Methodology}
+%------------------------------------------------
+
+\begin{frame}[plain]
+    \vfill
+    \centering
+    \Huge{\textbf{3. Methodology}}
+    \vfill
+
+    % \vspace*{\fill}
+    % \vspace{2cm}
+    % \noindent\hspace{0.2cm}%
+    % \raisebox{-0.14cm}{\includegraphics[height=0.5cm]{./img/logoIU.png}}%
+    % \hspace{0.3cm}%
+    % \footnotesize School of Computer Science and Engineering%
+    % \hfill%    
+\end{frame}
+
+\begin{frame}{System Pipeline Overview}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.85\textwidth]{./img/system_pipeline.png}
+        \caption{Three-stage processing pipeline}
+    \end{figure}
+
+    \begin{enumerate}
+        \item \textbf{Pre-processing}: Drain algorithm → structured events
+        \item \textbf{Processing}: Feature extraction → ML detection
+        \item \textbf{Output}: LLM analysis → explanations \& recommendations
+    \end{enumerate}
+
+    % \vspace*{\fill}
+    % \vspace{-0.1cm}
+    % \noindent\hspace{0.2cm}%
+    % \raisebox{-0.14cm}{\includegraphics[height=0.5cm]{./img/logoIU.png}}%
+    % \hspace{0.3cm}%
+    % \footnotesize School of Computer Science and Engineering%
+    % \hfill%   
+    % \vspace{-0.1cm}
+
+\end{frame}
+
+\begin{frame}{System Architecture}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.7\textwidth]{./img/system.png}
+    \end{figure}
+
+    \vspace{0.5cm}
+
+    \textbf{Design Principles:}
+    \begin{itemize}
+        \item Async processing (Celery + Redis)
+        \item Separation: PostgreSQL (metadata) + MinIO (storage)
+        \item Multi-stage pipeline with modular services
+    \end{itemize}
+
+
+    \vspace*{\fill}
+    \vspace{2cm}
+    \noindent\hspace{0.2cm}%
+    \raisebox{-0.14cm}{\includegraphics[height=0.5cm]{./img/logoIU.png}}%
+    \hspace{0.3cm}%
+    \footnotesize School of Computer Science and Engineering%
+    \hfill%    
+\end{frame}
+
+% \begin{frame}{Log Parsing: Dradin Algorithm}
+%     \begin{columns}[c]
+%         \column{.5\textwidth}
+%         \textbf{How Drain Works:}
+%         \begin{enumerate}
+%             \item Tokenize log message
+%             \item Route by log length
+%             \item Match token patterns
+%             \item Extract template with wildcards
+%         \end{enumerate}
+
+%         \vspace{0.3cm}
+
+%         \begin{example}
+%             \scriptsize
+%             \textbf{Raw}: "Received block-562725..."\\
+%             \textbf{Template}: "Received block <*>..."
+%         \end{example}
+
+%         \column{.5\textwidth}
+%         \begin{figure}
+%             \centering
+%             \includegraphics[width=0.9\textwidth]{./img/drain_tree.png}
+%         \end{figure}
+%     \end{columns}
+
+%     \vspace*{\fill}
+%     \vspace{-0.1cm}
+%     \noindent\hspace{0.2cm}%
+%     \raisebox{-0.14cm}{\includegraphics[height=0.5cm]{./img/logoIU.png}}%
+%     \hspace{0.3cm}%
+%     \footnotesize School of Computer Science and Engineering%
+%     \hfill%   
+%     \vspace{-1cm}
+% \end{frame}
+
+%------------------------------------------------
+\section{Implementation}
+%------------------------------------------------
+
+\begin{frame}[plain]
+    \vfill
+    \centering
+    \Huge{\textbf{4. Implementation}}
+    \vfill
+
+    % \vspace*{\fill}
+    % \vspace{2cm}
+    % \noindent\hspace{0.2cm}%
+    % \raisebox{-0.14cm}{\includegraphics[height=0.5cm]{./img/logoIU.png}}%
+    % \hspace{0.3cm}%
+    % \footnotesize School of Computer Science and Engineering%
+    % \hfill%    
+\end{frame}
+
+\begin{frame}{Technology Stack}
+    \begin{columns}[c]
+        \column{.5\textwidth}
+        \textbf{Backend:}
+        \begin{itemize}
+            \item FastAPI + PostgreSQL
+            \item MinIO + Redis + Celery
+            \item Scikit-learn, Loglizer
+        \end{itemize}
+
+        \vspace{0.3cm}
+
+        \textbf{ML \& LLM:}
+        \begin{itemize}
+            \item Decision Tree classifier
+            \item LLaMA 3.3 (70B) via Groq
+        \end{itemize}
+
+        \column{.5\textwidth}
+        \textbf{Frontend:}
+        \begin{itemize}
+            \item React + TypeScript
+            \item JWT authentication
+        \end{itemize}
+
+        \vspace{0.3cm}
+
+        \textbf{Key Features:}
+        \begin{itemize}
+            \item Async task processing
+            \item Role-based access
+        \end{itemize}
+    \end{columns}
+
+    \vspace*{\fill}
+    \vspace{-0.1cm}
+    \noindent\hspace{0.2cm}%
+    \raisebox{-0.14cm}{\includegraphics[height=0.5cm]{./img/logoIU.png}}%
+    \hspace{0.3cm}%
+    \footnotesize School of Computer Science and Engineering%
+    \hfill%   
+    \vspace{-2cm}
+\end{frame}
+
+\begin{frame}{Backend Implementation}
+    \textbf{Tech Stack:} FastAPI, PostgreSQL, MinIO, Redis, Celery
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.8\textwidth]{./img/backend.drawio.png}
+    \end{figure}
+
+    \vspace*{\fill}
+    \vspace{-0.1cm}
+    \noindent\hspace{0.2cm}%
+    \raisebox{-0.14cm}{\includegraphics[height=0.5cm]{./img/logoIU.png}}%
+    \hspace{0.3cm}%
+    \footnotesize School of Computer Science and Engineering%
+    \hfill%   
+    \vspace{-0.5cm}
+
+\end{frame}
+
+\begin{frame}{Frontend Implementation}
+    \textbf{Tech Stack:} React framework, TypeScript
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.55\textwidth]{./img/usecase.drawio.png}
+    \end{figure}
+
+    \vspace*{\fill}
+    \vspace{-0.1cm}
+    \noindent\hspace{0.2cm}%
+    \raisebox{-0.14cm}{\includegraphics[height=0.5cm]{./img/logoIU.png}}%
+    \hspace{0.3cm}%
+    \footnotesize School of Computer Science and Engineering%
+    \hfill%   
+    \vspace{0.5cm}
+
+\end{frame}
+
+% \begin{frame}{Backend Architecture}
+%     \begin{center}
+%         \begin{tikzpicture}[
+%                 node distance=1.5cm,
+%                 box/.style={rectangle, draw, fill=blue!20, minimum width=3cm, minimum height=1cm, align=center},
+%                 arrow/.style={->, thick}
+%             ]
+
+%             % Nodes
+%             \node[box, fill=gray!20] (client) {Web Client};
+%             \node[box, fill=orange!20, below of=client] (api) {FastAPI};
+%             \node[box, fill=green!20, below left=of api] (db) {PostgreSQL};
+%             \node[box, fill=green!20, below of=api] (storage) {MinIO};
+%             \node[box, fill=green!20, below right=of api] (cache) {Redis};
+%             \node[box, fill=purple!20, below=of storage] (worker) {Celery Worker};
+
+%             % Arrows
+%             \draw[arrow] (client) -- (api);
+%             \draw[arrow] (api) -- (db);
+%             \draw[arrow] (api) -- (storage);
+%             \draw[arrow] (api) -- (cache);
+%             \draw[arrow] (cache) -- (worker);
+%             \draw[arrow] (worker) -- (db);
+%             \draw[arrow] (worker) -- (storage);
+
+%         \end{tikzpicture}
+%     \end{center}
+
+%     \vspace{0.3cm}
+%     \textbf{Flow:} Client → API → Queue → Worker → Storage
+% \end{frame}
+
+\begin{frame}{LLM Integration}
+    \textbf{Context Preparation:}
+    \begin{itemize}
+        \item Retrieve all log entries with same BlockId
+        \item Sort chronologically → session-level context
+    \end{itemize}
+
+    \vspace{0.3cm}
+
+    \textbf{Prompt Engineering:}
+    \begin{itemize}
+        \item \textbf{System}: Define role as HDFS log expert
+        \item \textbf{User}: Provide log sequence
+        \item \textbf{Output}: JSON (explanation, root causes, severity, actions)
+    \end{itemize}
+
+    \vspace{0.3cm}
+
+    \begin{block}{Model Selection}
+        LLaMA 3.3 (70B) for strong reasoning capabilities
+    \end{block}
+
+    \vspace*{\fill}
+    \vspace{-0.1cm}
+    \noindent\hspace{0.2cm}%
+    \raisebox{-0.14cm}{\includegraphics[height=0.5cm]{./img/logoIU.png}}%
+    \hspace{0.3cm}%
+    \footnotesize School of Computer Science and Engineering%
+    \hfill%   
+    \vspace{-0.5cm}
+\end{frame}
+
+%------------------------------------------------
+\section{Results}
+%------------------------------------------------
+
+\begin{frame}[plain]
+    \vfill
+    \centering
+    \Huge{\textbf{5. Results}}
+    \vfill
+\end{frame}
+
+\begin{frame}{Dataset \& Evaluation}
+    \textbf{HDFS Dataset (Loghub):}
+    \begin{itemize}
+        \item 11,175,629 log lines, expert-labeled
+        \item Session-based windowing by BlockId
+        \item 70/30 train-test split
+    \end{itemize}
+
+    \vspace{0.5cm}
+
+    \textbf{Models Evaluated:}
+    \begin{itemize}
+        \item \textit{Supervised}: Decision Tree, SVM
+        \item \textit{Unsupervised}: PCA, Isolation Forest, Log Clustering
+    \end{itemize}
+
+    \vspace{0.3cm}
+
+    \textbf{Evaluation Metrics:}
+    $$\text{Precision} = \frac{\text{\# Anomaly detected}}{\text{\# Anomaly reported}} \quad \text{Recall} = \frac{\text{\# Anomaly detected}}{\text{\# All anomalies}}$$
+    $$\text{F1-Score} = \frac{2 \times \text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}}$$
+\end{frame}
+
+
+\begin{frame}{Model Performance}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.68\textwidth]{./img/test-score.png}
+        \caption{Test set performance comparison}
+    \end{figure}
+
+    \vspace*{\fill}
+    \vspace{-0.1cm}
+    \noindent\hspace{0.2cm}%
+    \raisebox{-0.14cm}{\includegraphics[height=0.5cm]{./img/logoIU.png}}%
+    \hspace{0.3cm}%
+    \footnotesize School of Computer Science and Engineering%
+    \hfill%   
+    \vspace{-0.5cm}
+
+
+\end{frame}
+
+\begin{frame}{LLM Response Quality \& User Interface}
+    \begin{columns}[c]
+        \column{0.3\textwidth}
+        \textbf{LLM Outputs:}
+        \begin{itemize}
+            \item Explanation
+            \item Root causes
+            \item Severity level
+            \item Recommended actions
+        \end{itemize}
+
+        \vspace{0.3cm}
+
+
+        \column{0.7\textwidth}
+        \begin{figure}
+            \centering
+            \includegraphics[width=0.65\textwidth]{./img/llm.png}
+        \end{figure}
+
+
+        % \begin{block}{Strengths}
+        %     \begin{itemize}
+        %         \item Session context
+        %         \item Consistent JSON
+        %         \item Actionable
+        %     \end{itemize}
+        % \end{block}
+
+        % \column{.5\textwidth}
+        % \textbf{User Workflow:}
+        % \begin{enumerate}
+        %     \item Login → Upload
+        %     \item Monitor status
+        %     \item View results
+        %     \item LLM analysis
+        % \end{enumerate}
+
+        % \vspace{0.3cm}
+
+        % \textbf{Admin Features:}
+        % \begin{itemize}
+        %     \item User management
+        %     \item Storage analytics
+        % \end{itemize}
+    \end{columns}
+
+
+    \vspace*{\fill}
+    \vspace{-0.1cm}
+    \noindent\hspace{0.2cm}%
+    \raisebox{-0.14cm}{\includegraphics[height=0.5cm]{./img/logoIU.png}}%
+    \hspace{0.3cm}%
+    \footnotesize School of Computer Science and Engineering%
+    \hfill%   
+    \vspace{-0.5cm}
+\end{frame}
+
+%------------------------------------------------
+\section{Discussion}
+%------------------------------------------------
+
+\begin{frame}[plain]
+    \vfill
+    \centering
+    \Huge{\textbf{5. Discussion}}
+    \vfill
+\end{frame}
+
+\begin{frame}{Strengths \& Limitations}
+    \begin{columns}[c]
+        \column{.5\textwidth}
+        \textbf{Strengths:}
+        \begin{enumerate}
+            \item End-to-end pipeline
+            \item Intelligent explanations
+            \item Production-ready
+            \item Modular \& scalable
+        \end{enumerate}
+
+        \column{.5\textwidth}
+        \textbf{Limitations:}
+        \begin{enumerate}
+            \item HDFS-specific training
+            \item ML logic not exposed
+            \item Manual upload only
+            \item Labeled data dependency
+        \end{enumerate}
+    \end{columns}
+
+    \vspace{0.5cm}
+
+    \begin{alertblock}{Key Challenges}
+        Task queue management, LLM prompt engineering, real-time state updates
+    \end{alertblock}
+
+    \vspace*{\fill}
+    \vspace{-0.1cm}
+    \noindent\hspace{0.2cm}%
+    \raisebox{-0.14cm}{\includegraphics[height=0.5cm]{./img/logoIU.png}}%
+    \hspace{0.3cm}%
+    \footnotesize School of Computer Science and Engineering%
+    \hfill%   
+    \vspace{-1.8cm}
+\end{frame}
+
+%------------------------------------------------
+\section{Conclusion}
+%------------------------------------------------
+
+\begin{frame}[plain]
+    \vfill
+    \centering
+    \Huge{\textbf{6. Conclusion}}
+    \vfill
+\end{frame}
+
+\begin{frame}{Summary \& Impact}
+    \textbf{Research Contributions:}
+    \begin{itemize}
+        \item Production-ready log anomaly detection framework
+        \item LLM integration bridging detection → action
+        \item Comprehensive ML model evaluation
+        \item Modern web interface
+    \end{itemize}
+
+    \vspace{0.5cm}
+
+    \textbf{Broader Impact:}
+    \begin{itemize}
+        \item Demonstrates practical deployment of academic algorithms
+        \item Blueprint for LLM integration in traditional workflows
+        \item 80\% reduction potential in manual monitoring effort
+        \item Enables faster incident response
+    \end{itemize}
+
+    \vspace*{\fill}
+    \vspace{-0.1cm}
+    \noindent\hspace{0.2cm}%
+    \raisebox{-0.14cm}{\includegraphics[height=0.5cm]{./img/logoIU.png}}%
+    \hspace{0.3cm}%
+    \footnotesize School of Computer Science and Engineering%
+    \hfill%   
+    \vspace{-0.5cm}
+\end{frame}
+
+\begin{frame}{Future Work}
+    \begin{enumerate}
+        \item \textbf{Multi-Format Support}: Extend beyond HDFS (application, network logs)
+
+        \item \textbf{Unsupervised Learning}: Detect novel anomalies without labeled data
+
+        \item \textbf{Real-Time Streaming}: Kafka integration, automated log agents
+
+        \item \textbf{Enhanced Explainability}: Ground LLM in Decision Tree rules (SHAP/LIME)
+
+        \item \textbf{Automated Mitigation}: Integration with Kubernetes/Ansible
+
+        \item \textbf{Performance Optimization}: Distributed inference, LLM caching
+    \end{enumerate}
+
+    \vspace*{\fill}
+    \vspace{-0.1cm}
+    \noindent\hspace{0.2cm}%
+    \raisebox{-0.14cm}{\includegraphics[height=0.5cm]{./img/logoIU.png}}%
+    \hspace{0.3cm}%
+    \footnotesize School of Computer Science and Engineering%
+    \hfill%   
+    \vspace{-2.5cm}
+\end{frame}
+
+%------------------------------------------------
+
+\begin{frame}[plain]
+    \Huge{\centerline{\textbf{Thank You!}}}
+    \vspace{1cm}
+    \Large{\centerline{Questions \& Discussion}}
+    \vspace{1cm}
+    \normalsize
+    \begin{center}
+        \textbf{Nguyen Hoang Quan} \\
+        ITITIU21291 \\
+        \href{mailto:ITITIU21291@student.hcmiu.edu.vn}{ITITIU21291@student.hcmiu.edu.vn}
+    \end{center}
+\end{frame}
+
+%----------------------------------------------------------------------------------------
+
+\end{document}
