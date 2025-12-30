@@ -35,6 +35,9 @@
 }
 
 \institute{
+    %     \begin{center}
+    %     \includegraphics[height=1.5cm]{./img/logoIU.png}
+    % \end{center}
     School of Computer Science and Engineering \\
     International University \\
     Vietnam National University of Ho Chi Minh City
@@ -80,8 +83,19 @@
 
 \begin{document}
 
+
+
 \begin{frame}
     \titlepage
+\end{frame}
+
+\begin{frame}{Discussion point}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.7\textwidth]{./img/log.png}
+        \caption{HDFS Log data}
+    \end{figure}
+
 \end{frame}
 
 \begin{frame}{Agenda}
@@ -109,7 +123,7 @@
 
     \vspace{0.5cm}
 
-    \textbf{Key Limitations:}
+    \textbf{Key Limitations in current approaches:}
     \begin{itemize}
         \item \textbf{Limited interpretability}: Models lack explanations
         \item \textbf{Poor adaptability}: Static rules struggle with new patterns
@@ -186,17 +200,15 @@
 
     \vspace{0.5cm}
 
-    \begin{block}{Key Advantage}
-        ML automates pattern learning without predefined rules
+    \begin{block}{ML Solves Scalability Issues}
+        Automates pattern learning without manual rules
     \end{block}
 
-    \vspace*{\fill}
-    \vspace{2cm}
-    \noindent\hspace{0.2cm}%
-    \raisebox{-0.14cm}{\includegraphics[height=0.5cm]{./img/logoIU.png}}%
-    \hspace{0.3cm}%
-    \footnotesize School of Computer Science and Engineering%
-    \hfill%    
+    \begin{alertblock}{But Introduces New Challenges}
+        Lacks interpretability and actionable recommendations → \textbf{Our LLM integration addresses this gap}
+    \end{alertblock}
+
+
 \end{frame}
 
 %------------------------------------------------
@@ -230,6 +242,24 @@
         \item \textbf{Processing}: Feature extraction → ML detection
         \item \textbf{Output}: LLM analysis → explanations \& recommendations
     \end{enumerate}
+
+    % \vspace*{\fill}
+    % \vspace{-0.1cm}
+    % \noindent\hspace{0.2cm}%
+    % \raisebox{-0.14cm}{\includegraphics[height=0.5cm]{./img/logoIU.png}}%
+    % \hspace{0.3cm}%
+    % \footnotesize School of Computer Science and Engineering%
+    % \hfill%   
+    % \vspace{-0.1cm}
+
+\end{frame}
+
+\begin{frame}{System Pipeline Overview}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.95\textwidth]{./img/parse.png}
+
+    \end{figure}
 
     % \vspace*{\fill}
     % \vspace{-0.1cm}
@@ -310,7 +340,7 @@
 \begin{frame}[plain]
     \vfill
     \centering
-    \Huge{\textbf{4. Implementation}}
+    \Huge{\textbf{4. Implementations}}
     \vfill
 
     % \vspace*{\fill}
@@ -540,31 +570,6 @@
             \includegraphics[width=0.65\textwidth]{./img/llm.png}
         \end{figure}
 
-
-        % \begin{block}{Strengths}
-        %     \begin{itemize}
-        %         \item Session context
-        %         \item Consistent JSON
-        %         \item Actionable
-        %     \end{itemize}
-        % \end{block}
-
-        % \column{.5\textwidth}
-        % \textbf{User Workflow:}
-        % \begin{enumerate}
-        %     \item Login → Upload
-        %     \item Monitor status
-        %     \item View results
-        %     \item LLM analysis
-        % \end{enumerate}
-
-        % \vspace{0.3cm}
-
-        % \textbf{Admin Features:}
-        % \begin{itemize}
-        %     \item User management
-        %     \item Storage analytics
-        % \end{itemize}
     \end{columns}
 
 
@@ -578,14 +583,50 @@
     \vspace{-0.5cm}
 \end{frame}
 
+\begin{frame}{LLM Response Quality \& User Interface}
+
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.7\textwidth]{./img/login.png}
+    \end{figure}
+
+
+    \vspace*{\fill}
+    \vspace{-0.1cm}
+    \noindent\hspace{0.2cm}%
+    \raisebox{-0.14cm}{\includegraphics[height=0.5cm]{./img/logoIU.png}}%
+    \hspace{0.3cm}%
+    \footnotesize School of Computer Science and Engineering%
+    \hfill%   
+    \vspace{-0.5cm}
+\end{frame}
+
+\begin{frame}{LLM Response Quality \& User Interface}
+
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.5\textwidth]{./img/upload.png}
+    \end{figure}
+
+
+    \vspace*{\fill}
+    \vspace{-0.1cm}
+    \noindent\hspace{0.2cm}%
+    \raisebox{-0.14cm}{\includegraphics[height=0.5cm]{./img/logoIU.png}}%
+    \hspace{0.3cm}%
+    \footnotesize School of Computer Science and Engineering%
+    \hfill%   
+    \vspace{-0.5cm}
+\end{frame}
+
 %------------------------------------------------
-\section{Discussion}
+\section{Discussions}
 %------------------------------------------------
 
 \begin{frame}[plain]
     \vfill
     \centering
-    \Huge{\textbf{5. Discussion}}
+    \Huge{\textbf{6. Discussions}}
     \vfill
 \end{frame}
 
